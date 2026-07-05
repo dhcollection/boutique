@@ -65,11 +65,11 @@ export default function Admin() {
   const save = async (e) => {
     e.preventDefault();
     const payload = {
-      name: form.name, description: form.description, price: parseFloat(form.price) || 0,
+      name: form.name, description: form.description, price: parseFloat(String(form.price).replace(",", ".")) || 0,
       category: form.category, subcategory: form.subcategory || "", image_url: form.image_url,
       sizes: form.sizes ? form.sizes.split(",").map((s) => s.trim()).filter(Boolean) : [],
       colors: form.colors ? form.colors.split(",").map((s) => s.trim()).filter(Boolean) : [],
-      stock: parseInt(form.stock) || 0, featured: form.featured, images: [],
+      stock: parseInt(String(form.stock).replace(/[^0-9-]/g, "")) || 0, featured: form.featured, images: [],
     };
     try {
       if (editing) await api.put(`/products/${editing.id}`, payload);
@@ -194,7 +194,7 @@ export default function Admin() {
             <div><Label>Nom</Label><Input required data-testid="pf-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1.5" /></div>
             <div><Label>Description</Label><Textarea data-testid="pf-desc" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="mt-1.5" /></div>
             <div className="grid grid-cols-2 gap-4">
-              <div><Label>Prix (€)</Label><Input required type="number" step="0.01" data-testid="pf-price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="mt-1.5" /></div>
+              <div><Label>Prix (€)</Label><Input required inputMode="decimal" data-testid="pf-price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="mt-1.5" placeholder="ex : 20 ou 20,00" /></div>
               <div><Label>Stock</Label><Input type="number" data-testid="pf-stock" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} className="mt-1.5" /></div>
             </div>
             <div>

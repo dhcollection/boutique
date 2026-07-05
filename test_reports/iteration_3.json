@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend-only regression test of the admin product price edit bug fix. Verified admin login, product edit dialog opening, price update with dot (39.90) and comma (45,50) formats, persistence after reload, API GET consistency, and creation of a new product with a comma price (12,99). All flows passed. State restored to original prices and TEST product deleted.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Admin edit/create dialog", "issues": ["Console warning: Missing Description or aria-describedby for Radix DialogContent (a11y). Non-blocking."]},
+      {"screen": "Admin product table", "issues": ["Prices displayed with '.' (e.g., 45.50 €) instead of French locale ',' (45,50 €). Cosmetic; value stored/returned correctly."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "(Optional/cosmetic) Format price display in FR locale (toLocaleString('fr-FR', {minimumFractionDigits:2})) to show '45,50 €' in the admin table.",
+    "(A11y minor) Add DialogDescription or aria-describedby to the product edit dialog to remove the Radix warning."
+  ],
+  "critical_code_review_comments": [
+    "Admin.jsx save(): parseFloat(String(form.price).replace(',', '.')) correctly normalises FR decimal separator - fix works as intended.",
+    "pf-price input uses inputMode='decimal' with type='text' so FR keyboards accept ','.",
+    "No throttling/cache issues on GET /api/products; table reflects backend state after reload."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not tested)", "frontend": "100%"},
+  "test_credentials": "admin@dhcollection.com / JEmangeorange@26 (works)",
+  "seed_data_creation": "Created and deleted TEST_Produit_Playwright (price 12,99 -> stored 12.99). Original prices restored: Gilet 15.00, Pull 12.00, Robe 20.00, T-shirt 26.90.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Bug 'impossible de modifier les prix' is fixed. Both '.' and ',' inputs are accepted and persisted. Verified via UI toast, table refresh, page reload, and direct GET /api/products.",
+  "rca of the issue": "Original bug caused by <input type='number'> which on FR keyboards ignores the comma key, effectively blocking price edits. Fix uses type='text' + inputMode='decimal' + parseFloat(replace(',', '.')) before PUT/POST. Confirmed working end-to-end."
+}
