@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { ShoppingBag, Menu, User, LogOut, LayoutDashboard, Search } from "lucide-react";
+import { ShoppingBag, Menu, User, LogOut, LayoutDashboard, Search, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,11 @@ const CATS = [
   { label: "Enfants", slug: "enfants" },
   { label: "Accessoires", slug: "accessoires" },
 ];
+
+const splitSubs = (subs) => ({
+  mains: subs.filter((s) => !/ans$/i.test(s)),
+  sizes: subs.filter((s) => /ans$/i.test(s)),
+});
 
 export default function Navbar() {
   const { count, setOpen } = useCart();
@@ -40,25 +45,46 @@ export default function Navbar() {
             </SheetTrigger>
             <SheetContent side="left" className="w-72 overflow-y-auto">
               <nav className="mt-10 flex flex-col gap-1">
-                {CATS.map((c) => (
-                  <div key={c.slug} className="border-b border-border/50 py-3">
-                    <Link to={`/boutique/${c.slug}`} onClick={() => setMobileOpen(false)}
-                      data-testid={`mobile-nav-${c.slug}`}
-                      className="text-2xl font-display font-medium">
-                      {c.label}
-                    </Link>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                      {(SUBCATEGORIES[c.slug] || []).map((s) => (
-                        <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
-                          onClick={() => setMobileOpen(false)}
-                          data-testid={`mobile-sub-${c.slug}-${s}`}
-                          className="text-sm text-muted-foreground hover:text-primary">
-                          {s}
-                        </Link>
-                      ))}
+                {CATS.map((c) => {
+                  const { mains, sizes } = splitSubs(SUBCATEGORIES[c.slug] || []);
+                  return (
+                    <div key={c.slug} className="border-b border-border/50 py-3">
+                      <Link to={`/boutique/${c.slug}`} onClick={() => setMobileOpen(false)}
+                        data-testid={`mobile-nav-${c.slug}`}
+                        className="text-2xl font-display font-medium">
+                        {c.label}
+                      </Link>
+                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                        {mains.map((s) => (
+                          <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
+                            onClick={() => setMobileOpen(false)}
+                            data-testid={`mobile-sub-${c.slug}-${s}`}
+                            className="text-sm text-muted-foreground hover:text-primary">
+                            {s}
+                          </Link>
+                        ))}
+                      </div>
+                      {sizes.length > 0 && (
+                        <details className="mt-2 group/details">
+                          <summary className="flex items-center gap-1 cursor-pointer text-sm font-medium text-primary list-none">
+                            Taille (6-14 ans)
+                            <ChevronRight className="h-4 w-4 transition-transform group-open/details:rotate-90" />
+                          </summary>
+                          <div className="mt-2 flex flex-wrap gap-2 pl-1">
+                            {sizes.map((s) => (
+                              <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
+                                onClick={() => setMobileOpen(false)}
+                                data-testid={`mobile-sub-${c.slug}-${s}`}
+                                className="px-3 py-1 rounded-full border border-border text-xs hover:border-primary hover:text-primary">
+                                {s}
+                              </Link>
+                            ))}
+                          </div>
+                        </details>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </nav>
             </SheetContent>
           </Sheet>
@@ -71,24 +97,44 @@ export default function Navbar() {
 
           <nav className="hidden lg:flex items-center gap-7">
             {CATS.map((c) => {
-              const subs = SUBCATEGORIES[c.slug] || [];
+              const { mains, sizes } = splitSubs(SUBCATEGORIES[c.slug] || []);
+              const hasMenu = mains.length > 0 || sizes.length > 0;
               return (
                 <div key={c.slug} className="relative group">
                   <Link to={`/boutique/${c.slug}`} data-testid={`nav-${c.slug}`}
                     className="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors py-6 inline-block">
                     {c.label}
                   </Link>
-                  {subs.length > 0 && (
+                  {hasMenu && (
                     <div className="absolute left-1/2 -translate-x-1/2 top-full pt-1 opacity-0 invisible translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
                       <div className="bg-popover border border-border rounded-xl shadow-2xl p-2 min-w-48"
                         data-testid={`nav-dropdown-${c.slug}`}>
-                        {subs.map((s) => (
+                        {mains.map((s) => (
                           <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
                             data-testid={`nav-sub-${c.slug}-${s}`}
                             className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted hover:text-primary transition-colors">
                             {s}
                           </Link>
                         ))}
+                        {sizes.length > 0 && (
+                          <div className="relative group/size">
+                            <button data-testid={`nav-taille-${c.slug}`}
+                              className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted hover:text-primary transition-colors">
+                              Taille <ChevronRight className="h-4 w-4" />
+                            </button>
+                            <div className="absolute left-full top-0 pl-1 opacity-0 invisible group-hover/size:opacity-100 group-hover/size:visible transition-all duration-200">
+                              <div className="bg-popover border border-border rounded-xl shadow-2xl p-2 min-w-32">
+                                {sizes.map((s) => (
+                                  <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
+                                    data-testid={`nav-sub-${c.slug}-${s}`}
+                                    className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted hover:text-primary transition-colors whitespace-nowrap">
+                                    {s}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
