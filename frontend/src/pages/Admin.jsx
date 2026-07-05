@@ -13,12 +13,13 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2, Package, ShoppingCart, Users, Euro, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { SUBCATEGORIES } from "@/lib/categories";
 
 const CATS = ["hommes", "femmes", "enfants", "accessoires"];
 const STATUSES = ["en_attente_paiement", "payee", "expediee", "livree", "annulee"];
 const STATUS_LABEL = { en_attente_paiement: "Paiement en attente", payee: "Payée", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
 
-const empty = { name: "", description: "", price: "", category: "femmes", image_url: "", sizes: "", colors: "", stock: "", featured: false };
+const empty = { name: "", description: "", price: "", category: "femmes", subcategory: "", image_url: "", sizes: "", colors: "", stock: "", featured: false };
 
 export default function Admin() {
   const [stats, setStats] = useState(null);
@@ -57,7 +58,7 @@ export default function Admin() {
   const openNew = () => { setEditing(null); setForm(empty); setDialogOpen(true); };
   const openEdit = (p) => {
     setEditing(p);
-    setForm({ ...p, price: String(p.price), stock: String(p.stock), sizes: (p.sizes || []).join(", "), colors: (p.colors || []).join(", ") });
+    setForm({ ...p, subcategory: p.subcategory || "", price: String(p.price), stock: String(p.stock), sizes: (p.sizes || []).join(", "), colors: (p.colors || []).join(", ") });
     setDialogOpen(true);
   };
 
@@ -65,7 +66,7 @@ export default function Admin() {
     e.preventDefault();
     const payload = {
       name: form.name, description: form.description, price: parseFloat(form.price) || 0,
-      category: form.category, image_url: form.image_url,
+      category: form.category, subcategory: form.subcategory || "", image_url: form.image_url,
       sizes: form.sizes ? form.sizes.split(",").map((s) => s.trim()).filter(Boolean) : [],
       colors: form.colors ? form.colors.split(",").map((s) => s.trim()).filter(Boolean) : [],
       stock: parseInt(form.stock) || 0, featured: form.featured, images: [],
@@ -198,9 +199,19 @@ export default function Admin() {
             </div>
             <div>
               <Label>Catégorie</Label>
-              <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+              <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v, subcategory: "" })}>
                 <SelectTrigger className="mt-1.5" data-testid="pf-category"><SelectValue /></SelectTrigger>
                 <SelectContent>{CATS.map((c) => <SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Sous-catégorie</Label>
+              <Select value={form.subcategory || "__none__"} onValueChange={(v) => setForm({ ...form, subcategory: v === "__none__" ? "" : v })}>
+                <SelectTrigger className="mt-1.5" data-testid="pf-subcategory"><SelectValue placeholder="Aucune" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">Aucune</SelectItem>
+                  {(SUBCATEGORIES[form.category] || []).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
               </Select>
             </div>
             <div>

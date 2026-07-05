@@ -149,6 +149,7 @@ class ProductInput(BaseModel):
     description: str = ""
     price: float
     category: str
+    subcategory: str = ""
     image_url: str = ""
     images: List[str] = []
     sizes: List[str] = []
@@ -228,11 +229,13 @@ async def me(user: dict = Depends(get_current_user)):
 
 # ---------- Product Routes ----------
 @api_router.get("/products")
-async def list_products(category: Optional[str] = None, featured: Optional[bool] = None,
-                        search: Optional[str] = None):
+async def list_products(category: Optional[str] = None, subcategory: Optional[str] = None,
+                        featured: Optional[bool] = None, search: Optional[str] = None):
     q = {}
     if category:
         q["category"] = category
+    if subcategory:
+        q["subcategory"] = subcategory
     if featured is not None:
         q["featured"] = featured
     if search:

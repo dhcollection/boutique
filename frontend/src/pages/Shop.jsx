@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import api from "@/lib/api";
+import { SUBCATEGORIES } from "@/lib/categories";
 import ProductCard from "@/components/ProductCard";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
@@ -16,6 +17,8 @@ const TITLES = { femmes: "Femmes", hommes: "Hommes", enfants: "Enfants", accesso
 
 export default function Shop() {
   const { category } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const sub = searchParams.get("sous") || "";
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -24,23 +27,33 @@ export default function Shop() {
     setLoading(true);
     const params = {};
     if (category) params.category = category;
+    if (sub) params.subcategory = sub;
     if (search) params.search = search;
     api.get("/products", { params }).then((r) => setProducts(r.data)).finally(() => setLoading(false));
-  }, [category, search]);
+  }, [category, sub, search]);
+
+  const subOptions = category ? (SUBCATEGORIES[category] || []) : [];
+
+  const selectSub = (value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set("sous", value);
+    else next.delete("sous");
+    setSearchParams(next);
+  };
 
   return (
     <div className="max-w-[1400px] mx-auto px-5 md:px-8 py-12">
-      <h1 className="font-display text-5xl sm:text-6xl font-semibold tracking-tighter mb-8" data-testid="shop-title">
+      <h1 className="font-display text-5xl sm:text-6xl font-semibold tracking-tight mb-8" data-testid="shop-title">
         {category ? TITLES[category] : "Toute la boutique"}
       </h1>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <nav className="flex flex-wrap gap-2">
           {CATS.map((c) => {
             const active = (category || "") === c.slug;
             return (
               <a key={c.slug} href={`/boutique/${c.slug}`} data-testid={`filter-${c.slug || "all"}`}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${active ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70"}`}>
+                className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${active ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"}`}>
                 {c.label}
               </a>
             );
@@ -52,6 +65,21 @@ export default function Shop() {
             placeholder="Rechercher…" className="pl-9 rounded-full bg-muted border-0" />
         </div>
       </div>
+
+      {subOptions.length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-10 border-t border-border pt-5">
+          <button onClick={() => selectSub("")} data-testid="subfilter-all"
+            className={`px-4 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider transition-colors ${!sub ? "bg-secondary text-secondary-foreground" : "border border-border hover:border-secondary"}`}>
+            Tous
+          </button>
+          {subOptions.map((s) => (
+            <button key={s} onClick={() => selectSub(s)} data-testid={`subfilter-${s}`}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider transition-colors ${sub === s ? "bg-secondary text-secondary-foreground" : "border border-border hover:border-secondary"}`}>
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <p className="text-muted-foreground py-20 text-center">Chargement…</p>
