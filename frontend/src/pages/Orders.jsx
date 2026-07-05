@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "@/lib/api";
+import { mediaUrl } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -46,7 +47,7 @@ export default function Orders() {
                 <div className="space-y-2">
                   {o.items.map((i, idx) => (
                     <div key={idx} className="flex items-center gap-3 text-sm">
-                      <img src={i.image_url} alt={i.name} className="h-12 w-10 object-cover rounded" />
+                      <img src={mediaUrl(i.image_url)} alt={i.name} className="h-12 w-10 object-cover rounded" />
                       <span className="flex-1">{i.name} {i.size ? `(${i.size})` : ""} × {i.qty}</span>
                       <span className="font-medium">{(i.price * i.qty).toFixed(2)} €</span>
                     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api, { formatApiErrorDetail } from "@/lib/api";
+import { mediaUrl } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -36,7 +37,7 @@ export default function Admin() {
       const fd = new FormData();
       fd.append("file", file);
       const { data } = await api.post("/upload", fd, { headers: { "Content-Type": "multipart/form-data" } });
-      const absolute = `${process.env.REACT_APP_BACKEND_URL}${data.url}`;
+      const absolute = data.url; // store relative /api/files/... path
       setForm((f) => ({ ...f, image_url: absolute }));
       toast.success("Image téléversée");
     } catch (err) {
@@ -139,7 +140,7 @@ export default function Admin() {
                 {products.map((p) => (
                   <TableRow key={p.id} data-testid={`product-row-${p.id}`}>
                     <TableCell className="flex items-center gap-3">
-                      <img src={p.image_url} alt={p.name} className="h-10 w-9 object-cover rounded" />
+                      <img src={mediaUrl(p.image_url)} alt={p.name} className="h-10 w-9 object-cover rounded" />
                       <span className="font-medium">{p.name}</span>
                     </TableCell>
                     <TableCell className="capitalize">{p.category}</TableCell>
@@ -206,7 +207,7 @@ export default function Admin() {
               <Label>Image du produit</Label>
               <div className="mt-1.5 flex items-center gap-4">
                 {form.image_url ? (
-                  <img src={form.image_url} alt="aperçu" className="h-20 w-16 object-cover rounded-lg border border-border" data-testid="pf-image-preview" />
+                  <img src={mediaUrl(form.image_url)} alt="aperçu" className="h-20 w-16 object-cover rounded-lg border border-border" data-testid="pf-image-preview" />
                 ) : (
                   <div className="h-20 w-16 rounded-lg border border-dashed border-border flex items-center justify-center text-muted-foreground">
                     <Upload className="h-5 w-5" />

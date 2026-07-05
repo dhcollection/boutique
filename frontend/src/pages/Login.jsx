@@ -30,7 +30,7 @@ export default function Login() {
   return (
     <div className="max-w-md mx-auto px-5 py-20">
       <h1 className="font-display text-4xl font-semibold tracking-tight mb-2">Connexion</h1>
-      <p className="text-muted-foreground mb-8">Content de vous revoir chez MAISON.</p>
+      <p className="text-muted-foreground mb-8">Content de vous revoir chez DH Collection.</p>
       <form onSubmit={submit} className="space-y-5">
         <div>
           <Label htmlFor="email">Email</Label>

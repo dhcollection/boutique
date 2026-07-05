@@ -22,22 +22,25 @@
 
 ## Implémenté (2026-07-05)
 - Auth register/login/logout/me + garde de routes (ProtectedRoute, AdminRoute)
-- Catalogue produits: liste, filtre par catégorie (hommes/femmes/enfants/accessoires), recherche
-- Page produit avec sélection de taille + ajout au panier
-- Panier (Sheet) avec quantités/total, checkout (adresse) → création commande
-- Page "Mes commandes"
-- Admin: dashboard stats, CRUD produits (dialog), gestion statut commandes
-- 8 produits de démonstration seedés
-- Testé e2e: backend 15/15, frontend 100%
+- Catalogue produits: liste, filtre par catégorie, recherche
+- Page produit + panier + suivi commandes
+- Admin: dashboard stats, CRUD produits, gestion statut commandes
+- Testé e2e: backend 19/19, frontend OK
+
+## Itération 2 (2026-07-05)
+- Rebranding complet "DH Collection" : thème noir & or luxe, logo, police serif (Cormorant Garamond)
+- Paiement en ligne Stripe (EUR) : /checkout/session recalcule le prix côté serveur, redirection Stripe Checkout, page /checkout/success avec polling de statut, collection payment_transactions, webhook /api/webhook/stripe
+- Upload d'images produit via object storage (Emergent) : endpoint /api/upload (admin), /api/files/{path} public ; l'admin téléverse un fichier avec aperçu
+- URLs d'images stockées en chemin relatif + helper mediaUrl (robuste au déploiement)
+- Produits de démo supprimés — catalogue vide prêt pour le vrai contenu
+- Statuts commande: en_attente_paiement, payee, expediee, livree, annulee
 
 ## Backlog (prioritized)
-- P1: Intégration paiement en ligne (Stripe) au checkout
-- P1: Upload d'images produit (object storage) au lieu d'URL
-- P2: Wishlist / favoris, avis clients
+- P2: Emails de confirmation (Resend/SendGrid), wishlist, avis clients
 - P2: Pagination catalogue, debounce recherche
-- P2: Emails de confirmation de commande (Resend/SendGrid)
-- P2: Gestion des variantes (couleur/taille) avec stock par variante
+- P2: Variantes (couleur/taille) avec stock par variante
+- P2: Multi-images par produit (galerie)
 
 ## Next tasks
-- Confirmer avec l'utilisateur l'ajout de Stripe et l'upload d'images
-- Laisser l'utilisateur ajouter son vrai contenu produit via l'admin
+- L'utilisateur ajoute son vrai catalogue via l'admin (avec upload d'images)
+- Tester un paiement réel avec la carte test Stripe 4242 4242 4242 4242

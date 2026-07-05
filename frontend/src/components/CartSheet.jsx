@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { mediaUrl } from "@/lib/api";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 
@@ -30,7 +31,7 @@ export default function CartSheet() {
             <div className="flex-1 overflow-y-auto -mx-6 px-6 divide-y divide-border">
               {items.map((i) => (
                 <div key={i.key} className="flex gap-4 py-4" data-testid={`cart-item-${i.product_id}`}>
-                  <img src={i.image_url} alt={i.name} className="h-24 w-20 object-cover rounded-lg bg-muted" />
+                  <img src={mediaUrl(i.image_url)} alt={i.name} className="h-24 w-20 object-cover rounded-lg bg-muted" />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">{i.name}</p>
                     {i.size && <p className="text-xs text-muted-foreground">Taille : {i.size}</p>}

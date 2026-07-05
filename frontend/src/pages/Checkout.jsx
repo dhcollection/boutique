@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import api, { formatApiErrorDetail } from "@/lib/api";
+import { mediaUrl } from "@/lib/api";
 import { useCart } from "@/context/CartContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,7 +82,7 @@ export default function Checkout() {
         <div className="space-y-4">
           {items.map((i) => (
             <div key={i.key} className="flex gap-3">
-              <img src={i.image_url} alt={i.name} className="h-16 w-14 object-cover rounded-lg" />
+              <img src={mediaUrl(i.image_url)} alt={i.name} className="h-16 w-14 object-cover rounded-lg" />
               <div className="flex-1 text-sm">
                 <p className="font-medium">{i.name}</p>
                 <p className="text-muted-foreground">{i.size ? `${i.size} · ` : ""}Qté {i.qty}</p>

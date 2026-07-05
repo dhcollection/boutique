@@ -31,7 +31,7 @@ export default function Register() {
   return (
     <div className="max-w-md mx-auto px-5 py-20">
       <h1 className="font-display text-4xl font-semibold tracking-tight mb-2">Créer un compte</h1>
-      <p className="text-muted-foreground mb-8">Rejoignez MAISON en quelques secondes.</p>
+      <p className="text-muted-foreground mb-8">Rejoignez DH Collection en quelques secondes.</p>
       <form onSubmit={submit} className="space-y-5">
         <div>
           <Label htmlFor="name">Nom complet</Label>

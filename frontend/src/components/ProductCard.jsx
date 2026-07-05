@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useCart } from "@/context/CartContext";
+import { mediaUrl } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
@@ -12,7 +13,7 @@ export default function ProductCard({ product }) {
     <div className="group" data-testid={`product-card-${product.id}`}>
       <Link to={`/produit/${product.id}`} className="block">
         <div className="relative overflow-hidden rounded-xl bg-muted aspect-[3/4] transition-transform duration-300 group-hover:-translate-y-1">
-          <img src={product.image_url} alt={product.name}
+          <img src={mediaUrl(product.image_url)} alt={product.name}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
           {product.featured && (
             <span className="absolute top-3 left-3 bg-secondary text-secondary-foreground text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
