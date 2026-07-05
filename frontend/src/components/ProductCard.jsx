@@ -12,9 +12,9 @@ export default function ProductCard({ product }) {
   return (
     <div className="group" data-testid={`product-card-${product.id}`}>
       <Link to={`/produit/${product.id}`} className="block">
-        <div className="relative overflow-hidden rounded-xl bg-muted aspect-[3/4] transition-transform duration-300 group-hover:-translate-y-1">
+        <div className="relative overflow-hidden rounded-xl bg-white aspect-[3/4] transition-transform duration-300 group-hover:-translate-y-1">
           <img src={mediaUrl(product.image_url)} alt={product.name}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105" />
           {product.featured && (
             <span className="absolute top-3 left-3 bg-secondary text-secondary-foreground text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full">
               Coup de cœur

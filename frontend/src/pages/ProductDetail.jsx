@@ -30,8 +30,8 @@ export default function ProductDetail() {
   return (
     <div className="max-w-[1400px] mx-auto px-5 md:px-8 py-12">
       <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
-        <div className="rounded-2xl overflow-hidden bg-muted aspect-[4/5] lg:sticky lg:top-24 self-start">
-          <img src={mediaUrl(product.image_url)} alt={product.name} className="h-full w-full object-cover" data-testid="product-image" />
+        <div className="rounded-2xl overflow-hidden bg-white aspect-[4/5] lg:sticky lg:top-24 self-start">
+          <img src={mediaUrl(product.image_url)} alt={product.name} className="h-full w-full object-contain p-4" data-testid="product-image" />
         </div>
 
         <div className="max-w-lg">
