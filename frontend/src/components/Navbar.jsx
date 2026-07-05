@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { ShoppingBag, Menu, User, LogOut, LayoutDashboard, Search } from "lucide-react";
+import { ShoppingBag, Menu, User, LogOut, LayoutDashboard, Search, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import {
 import {
   Sheet, SheetContent, SheetTrigger,
 } from "@/components/ui/sheet";
-import { SUBCATEGORIES } from "@/lib/categories";
+import { SUBCATEGORIES, isGrouped } from "@/lib/categories";
 
 const CATS = [
   { label: "Femme", slug: "femmes" },
@@ -40,25 +40,54 @@ export default function Navbar() {
             </SheetTrigger>
             <SheetContent side="left" className="w-72 overflow-y-auto">
               <nav className="mt-10 flex flex-col gap-1">
-                {CATS.map((c) => (
-                  <div key={c.slug} className="border-b border-border/50 py-3">
-                    <Link to={`/boutique/${c.slug}`} onClick={() => setMobileOpen(false)}
-                      data-testid={`mobile-nav-${c.slug}`}
-                      className="text-2xl font-display font-medium">
-                      {c.label}
-                    </Link>
-                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                      {(SUBCATEGORIES[c.slug] || []).map((s) => (
-                        <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
-                          onClick={() => setMobileOpen(false)}
-                          data-testid={`mobile-sub-${c.slug}-${s}`}
-                          className="text-sm text-muted-foreground hover:text-primary">
-                          {s}
-                        </Link>
-                      ))}
+                {CATS.map((c) => {
+                  const raw = SUBCATEGORIES[c.slug];
+                  const grouped = isGrouped(c.slug);
+                  const flat = Array.isArray(raw) ? raw : [];
+                  return (
+                    <div key={c.slug} className="border-b border-border/50 py-3">
+                      <Link to={`/boutique/${c.slug}`} onClick={() => setMobileOpen(false)}
+                        data-testid={`mobile-nav-${c.slug}`}
+                        className="text-2xl font-display font-medium">
+                        {c.label}
+                      </Link>
+                      {grouped ? (
+                        <div className="mt-2 space-y-2">
+                          {Object.entries(raw).map(([groupName, items]) => (
+                            <div key={groupName}>
+                              <Link to={`/boutique/${c.slug}?sous=${encodeURIComponent(groupName)}`}
+                                onClick={() => setMobileOpen(false)}
+                                className="text-sm font-semibold text-primary">
+                                {groupName}
+                              </Link>
+                              <div className="mt-1 flex flex-wrap gap-2 pl-1">
+                                {items.map((it) => (
+                                  <Link key={it} to={`/boutique/${c.slug}?sous=${encodeURIComponent(`${groupName} - ${it}`)}`}
+                                    onClick={() => setMobileOpen(false)}
+                                    data-testid={`mobile-sub-${c.slug}-${groupName}-${it}`}
+                                    className="px-3 py-1 rounded-full border border-border text-xs hover:border-primary hover:text-primary">
+                                    {it}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                          {flat.map((s) => (
+                            <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
+                              onClick={() => setMobileOpen(false)}
+                              data-testid={`mobile-sub-${c.slug}-${s}`}
+                              className="text-sm text-muted-foreground hover:text-primary">
+                              {s}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </nav>
             </SheetContent>
           </Sheet>
@@ -71,24 +100,48 @@ export default function Navbar() {
 
           <nav className="hidden lg:flex items-center gap-7">
             {CATS.map((c) => {
-              const subs = SUBCATEGORIES[c.slug] || [];
+              const raw = SUBCATEGORIES[c.slug];
+              const grouped = isGrouped(c.slug);
+              const flat = Array.isArray(raw) ? raw : [];
+              const hasMenu = grouped ? Object.keys(raw).length > 0 : flat.length > 0;
               return (
                 <div key={c.slug} className="relative group">
                   <Link to={`/boutique/${c.slug}`} data-testid={`nav-${c.slug}`}
                     className="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors py-6 inline-block">
                     {c.label}
                   </Link>
-                  {subs.length > 0 && (
+                  {hasMenu && (
                     <div className="absolute left-1/2 -translate-x-1/2 top-full pt-1 opacity-0 invisible translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
                       <div className="bg-popover border border-border rounded-xl shadow-2xl p-2 min-w-48"
                         data-testid={`nav-dropdown-${c.slug}`}>
-                        {subs.map((s) => (
-                          <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
-                            data-testid={`nav-sub-${c.slug}-${s}`}
-                            className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted hover:text-primary transition-colors">
-                            {s}
-                          </Link>
-                        ))}
+                        {grouped
+                          ? Object.entries(raw).map(([groupName, items]) => (
+                              <div key={groupName} className="relative group/sub">
+                                <Link to={`/boutique/${c.slug}?sous=${encodeURIComponent(groupName)}`}
+                                  data-testid={`nav-group-${c.slug}-${groupName}`}
+                                  className="flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted hover:text-primary transition-colors">
+                                  {groupName} <ChevronRight className="h-4 w-4" />
+                                </Link>
+                                <div className="absolute left-full top-0 pl-1 opacity-0 invisible group-hover/sub:opacity-100 group-hover/sub:visible transition-all duration-200">
+                                  <div className="bg-popover border border-border rounded-xl shadow-2xl p-2 min-w-40">
+                                    {items.map((it) => (
+                                      <Link key={it} to={`/boutique/${c.slug}?sous=${encodeURIComponent(`${groupName} - ${it}`)}`}
+                                        data-testid={`nav-sub-${c.slug}-${groupName}-${it}`}
+                                        className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted hover:text-primary transition-colors whitespace-nowrap">
+                                        {it}
+                                      </Link>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            ))
+                          : flat.map((s) => (
+                              <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
+                                data-testid={`nav-sub-${c.slug}-${s}`}
+                                className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted hover:text-primary transition-colors">
+                                {s}
+                              </Link>
+                            ))}
                       </div>
                     </div>
                   )}

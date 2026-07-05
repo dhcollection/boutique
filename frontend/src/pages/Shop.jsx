@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import api from "@/lib/api";
-import { SUBCATEGORIES } from "@/lib/categories";
+import { subcatValues } from "@/lib/categories";
 import ProductCard from "@/components/ProductCard";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
@@ -32,7 +32,7 @@ export default function Shop() {
     api.get("/products", { params }).then((r) => setProducts(r.data)).finally(() => setLoading(false));
   }, [category, sub, search]);
 
-  const subOptions = category ? (SUBCATEGORIES[category] || []) : [];
+  const subOptions = category ? subcatValues(category) : [];
 
   const selectSub = (value) => {
     const next = new URLSearchParams(searchParams);

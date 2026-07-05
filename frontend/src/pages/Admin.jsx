@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2, Package, ShoppingCart, Users, Euro, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { SUBCATEGORIES } from "@/lib/categories";
+import { subcatValues } from "@/lib/categories";
 
 const CATS = ["hommes", "femmes", "enfants", "accessoires"];
 const STATUSES = ["en_attente_paiement", "payee", "expediee", "livree", "annulee"];
@@ -210,7 +210,7 @@ export default function Admin() {
                 <SelectTrigger className="mt-1.5" data-testid="pf-subcategory"><SelectValue placeholder="Aucune" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__none__">Aucune</SelectItem>
-                  {(SUBCATEGORIES[form.category] || []).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  {(subcatValues(form.category) || []).map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
