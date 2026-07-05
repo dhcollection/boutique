@@ -4,7 +4,7 @@ import { mediaUrl } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
-const CAT_LABEL = { hommes: "Hommes", femmes: "Femmes", enfants: "Enfants", accessoires: "Accessoires" };
+const CAT_LABEL = { hommes: "Homme", femmes: "Femme", enfants: "Enfants", accessoires: "Accessoires" };
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();

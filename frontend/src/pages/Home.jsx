@@ -6,8 +6,8 @@ import ProductCard from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 
 const CATEGORIES = [
-  { slug: "femmes", label: "Femmes", img: "https://images.unsplash.com/photo-1584273143981-41c073dfe8f8?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85" },
-  { slug: "hommes", label: "Hommes", img: "https://images.unsplash.com/photo-1525451350286-a21d5aef139c?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85" },
+  { slug: "femmes", label: "Femme", img: "https://images.unsplash.com/photo-1584273143981-41c073dfe8f8?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85" },
+  { slug: "hommes", label: "Homme", img: "https://images.unsplash.com/photo-1525451350286-a21d5aef139c?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85" },
   { slug: "enfants", label: "Enfants", img: "https://images.unsplash.com/photo-1557503800-1bdcd9acdc67?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85" },
   { slug: "accessoires", label: "Accessoires", img: "https://images.unsplash.com/photo-1610136649349-0f646f318053?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85" },
 ];

@@ -13,8 +13,8 @@ import {
 import { SUBCATEGORIES } from "@/lib/categories";
 
 const CATS = [
-  { label: "Femmes", slug: "femmes" },
-  { label: "Hommes", slug: "hommes" },
+  { label: "Femme", slug: "femmes" },
+  { label: "Homme", slug: "hommes" },
   { label: "Enfants", slug: "enfants" },
   { label: "Accessoires", slug: "accessoires" },
 ];

@@ -8,12 +8,12 @@ import { Search } from "lucide-react";
 
 const CATS = [
   { slug: "", label: "Tout" },
-  { slug: "femmes", label: "Femmes" },
-  { slug: "hommes", label: "Hommes" },
+  { slug: "femmes", label: "Femme" },
+  { slug: "hommes", label: "Homme" },
   { slug: "enfants", label: "Enfants" },
   { slug: "accessoires", label: "Accessoires" },
 ];
-const TITLES = { femmes: "Femmes", hommes: "Hommes", enfants: "Enfants", accessoires: "Accessoires" };
+const TITLES = { femmes: "Femme", hommes: "Homme", enfants: "Enfants", accessoires: "Accessoires" };
 
 export default function Shop() {
   const { category } = useParams();

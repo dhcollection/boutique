@@ -12,8 +12,8 @@ export default function Footer() {
         <div>
           <p className="text-xs uppercase tracking-widest text-muted-foreground mb-4">Boutique</p>
           <ul className="space-y-2 text-sm">
-            <li><Link to="/boutique/femmes" className="hover:text-primary">Femmes</Link></li>
-            <li><Link to="/boutique/hommes" className="hover:text-primary">Hommes</Link></li>
+            <li><Link to="/boutique/femmes" className="hover:text-primary">Femme</Link></li>
+            <li><Link to="/boutique/hommes" className="hover:text-primary">Homme</Link></li>
             <li><Link to="/boutique/enfants" className="hover:text-primary">Enfants</Link></li>
             <li><Link to="/boutique/accessoires" className="hover:text-primary">Accessoires</Link></li>
           </ul>
