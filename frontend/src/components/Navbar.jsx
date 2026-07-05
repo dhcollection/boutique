@@ -30,7 +30,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/70 border-b border-border/40">
+    <header className="sticky top-0 z-40 backdrop-blur-xl bg-background/70 border-b border-border/60">
       <div className="max-w-[1400px] mx-auto px-5 md:px-8 h-20 flex items-center justify-between gap-4">
         <div className="flex items-center gap-8">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -50,8 +50,10 @@ export default function Navbar() {
             </SheetContent>
           </Sheet>
 
-          <Link to="/" data-testid="logo-link" className="font-display text-2xl font-bold tracking-tighter">
-            MAISON<span className="text-primary">.</span>
+          <Link to="/" data-testid="logo-link" className="flex items-center gap-2.5">
+            <img src="https://customer-assets.emergentagent.com/job_apparel-central-58/artifacts/wbm9z0zw_Screenshot_20260705_105949_TikTok.jpg"
+              alt="DH Collection" className="h-11 w-11 rounded-full object-cover ring-1 ring-primary/40" />
+            <span className="font-display text-2xl font-bold tracking-wide text-primary hidden sm:inline">DH COLLECTION</span>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-7">

@@ -5,7 +5,7 @@ import os
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Response, UploadFile, File, Query, Header
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr, BeforeValidator, ConfigDict
@@ -15,6 +15,11 @@ from bson import ObjectId
 import bcrypt
 import jwt
 import logging
+import uuid
+import requests
+from emergentintegrations.payments.stripe.checkout import (
+    StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest,
+)
 
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
@@ -30,6 +35,45 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 CATEGORIES = ["hommes", "femmes", "enfants", "accessoires"]
+
+# ---------- Object Storage ----------
+STORAGE_URL = "https://integrations.emergentagent.com/objstore/api/v1/storage"
+EMERGENT_KEY = os.environ.get("EMERGENT_LLM_KEY")
+APP_NAME = "dh-collection"
+storage_key = None
+MIME_TYPES = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
+              "gif": "image/gif", "webp": "image/webp"}
+
+
+def init_storage():
+    global storage_key
+    if storage_key:
+        return storage_key
+    resp = requests.post(f"{STORAGE_URL}/init", json={"emergent_key": EMERGENT_KEY}, timeout=30)
+    resp.raise_for_status()
+    storage_key = resp.json()["storage_key"]
+    return storage_key
+
+
+def put_object(path: str, data: bytes, content_type: str) -> dict:
+    key = init_storage()
+    resp = requests.put(f"{STORAGE_URL}/objects/{path}",
+                        headers={"X-Storage-Key": key, "Content-Type": content_type},
+                        data=data, timeout=120)
+    resp.raise_for_status()
+    return resp.json()
+
+
+def get_object(path: str):
+    key = init_storage()
+    resp = requests.get(f"{STORAGE_URL}/objects/{path}",
+                        headers={"X-Storage-Key": key}, timeout=60)
+    resp.raise_for_status()
+    return resp.content, resp.headers.get("Content-Type", "application/octet-stream")
+
+
+# ---------- Stripe ----------
+STRIPE_API_KEY = os.environ.get("STRIPE_API_KEY", "sk_test_emergent")
 
 
 # ---------- Helpers ----------
@@ -273,6 +317,118 @@ async def admin_stats(admin: dict = Depends(require_admin)):
     return {"products": products, "orders": orders, "customers": users, "revenue": revenue}
 
 
+# ---------- Upload & Files ----------
+@api_router.post("/upload")
+async def upload_image(file: UploadFile = File(...), admin: dict = Depends(require_admin)):
+    ext = (file.filename.rsplit(".", 1)[-1] if "." in (file.filename or "") else "bin").lower()
+    if ext not in MIME_TYPES:
+        raise HTTPException(status_code=400, detail="Format d'image non supporté (jpg, png, webp, gif)")
+    path = f"{APP_NAME}/products/{uuid.uuid4()}.{ext}"
+    data = await file.read()
+    content_type = MIME_TYPES.get(ext, file.content_type or "application/octet-stream")
+    result = put_object(path, data, content_type)
+    await db.files.insert_one({"storage_path": result["path"], "content_type": content_type,
+                               "size": result.get("size"), "is_deleted": False, "created_at": now_iso()})
+    return {"path": result["path"], "url": f"/api/files/{result['path']}"}
+
+
+@api_router.get("/files/{path:path}")
+async def serve_file(path: str):
+    try:
+        data, content_type = get_object(path)
+    except Exception:
+        raise HTTPException(status_code=404, detail="Fichier introuvable")
+    return Response(content=data, media_type=content_type,
+                    headers={"Cache-Control": "public, max-age=86400"})
+
+
+# ---------- Stripe Checkout ----------
+class CheckoutInput(BaseModel):
+    items: List[OrderItem]
+    shipping: ShippingInfo
+    origin_url: str
+
+
+@api_router.post("/checkout/session")
+async def create_checkout(input: CheckoutInput, request: Request, user: dict = Depends(get_current_user)):
+    if not input.items:
+        raise HTTPException(status_code=400, detail="Panier vide")
+    # Recompute prices server-side to prevent manipulation
+    total = 0.0
+    validated_items = []
+    for it in input.items:
+        prod = await db.products.find_one({"_id": ObjectId(it.product_id)})
+        if not prod:
+            raise HTTPException(status_code=400, detail="Produit introuvable")
+        price = float(prod["price"])
+        total += price * it.qty
+        validated_items.append({"product_id": it.product_id, "name": prod["name"], "price": price,
+                                "qty": it.qty, "size": it.size, "image_url": prod.get("image_url", "")})
+    total = round(total, 2)
+
+    host_url = str(request.base_url)
+    webhook_url = f"{host_url}api/webhook/stripe"
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+    origin = input.origin_url.rstrip("/")
+    success_url = f"{origin}/checkout/success?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{origin}/checkout"
+
+    order_doc = {"user_id": user["id"], "user_email": user["email"], "items": validated_items,
+                 "shipping": input.shipping.model_dump(), "total": total,
+                 "status": "en_attente_paiement", "created_at": now_iso()}
+    order_res = await db.orders.insert_one(order_doc)
+    order_id = str(order_res.inserted_id)
+
+    metadata = {"order_id": order_id, "user_email": user["email"]}
+    req = CheckoutSessionRequest(amount=float(total), currency="eur",
+                                 success_url=success_url, cancel_url=cancel_url, metadata=metadata)
+    session: CheckoutSessionResponse = await stripe_checkout.create_checkout_session(req)
+
+    await db.payment_transactions.insert_one({
+        "session_id": session.session_id, "order_id": order_id, "user_email": user["email"],
+        "amount": float(total), "currency": "eur", "payment_status": "initiated",
+        "status": "initiated", "metadata": metadata, "created_at": now_iso()})
+    await db.orders.update_one({"_id": order_res.inserted_id},
+                               {"$set": {"session_id": session.session_id}})
+    return {"url": session.url, "session_id": session.session_id, "order_id": order_id}
+
+
+@api_router.get("/checkout/status/{session_id}")
+async def checkout_status(session_id: str, request: Request, user: dict = Depends(get_current_user)):
+    tx = await db.payment_transactions.find_one({"session_id": session_id})
+    if not tx:
+        raise HTTPException(status_code=404, detail="Transaction introuvable")
+    host_url = str(request.base_url)
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=f"{host_url}api/webhook/stripe")
+    status: CheckoutStatusResponse = await stripe_checkout.get_checkout_status(session_id)
+
+    if tx.get("payment_status") != "paid" and status.payment_status == "paid":
+        await db.payment_transactions.update_one({"session_id": session_id},
+            {"$set": {"payment_status": "paid", "status": status.status}})
+        await db.orders.update_one({"_id": ObjectId(tx["order_id"])}, {"$set": {"status": "payee"}})
+    return {"payment_status": status.payment_status, "status": status.status, "order_id": tx.get("order_id")}
+
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    body = await request.body()
+    sig = request.headers.get("Stripe-Signature")
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY,
+                                     webhook_url=f"{str(request.base_url)}api/webhook/stripe")
+    try:
+        resp = await stripe_checkout.handle_webhook(body, sig)
+    except Exception as e:
+        logger.error(f"Webhook error: {e}")
+        raise HTTPException(status_code=400, detail="Webhook invalide")
+    if resp.payment_status == "paid" and resp.session_id:
+        tx = await db.payment_transactions.find_one({"session_id": resp.session_id})
+        if tx and tx.get("payment_status") != "paid":
+            await db.payment_transactions.update_one({"session_id": resp.session_id},
+                {"$set": {"payment_status": "paid", "status": "complete"}})
+            await db.orders.update_one({"_id": ObjectId(tx["order_id"])}, {"$set": {"status": "payee"}})
+    return {"received": True}
+
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -298,18 +454,10 @@ async def startup():
     elif not verify_password(admin_pass, existing["password_hash"]):
         await db.users.update_one({"email": admin_email},
                                   {"$set": {"password_hash": hash_password(admin_pass)}})
-    # Seed demo products
-    if await db.products.count_documents({}) == 0:
-        await db.products.insert_many(SEED_PRODUCTS)
+    await db.payment_transactions.create_index("session_id")
+    try:
+        init_storage()
+        logger.info("Object storage initialized")
+    except Exception as e:
+        logger.error(f"Storage init failed: {e}")
 
-
-SEED_PRODUCTS = [
-    {"name": "Chemise Oxford Bleue", "description": "Chemise homme en coton Oxford, coupe régulière, idéale au bureau comme en week-end.", "price": 59.90, "category": "hommes", "image_url": "https://images.unsplash.com/photo-1525451350286-a21d5aef139c?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85", "images": [], "sizes": ["S", "M", "L", "XL"], "colors": ["Bleu", "Blanc"], "stock": 25, "featured": True, "created_at": now_iso()},
-    {"name": "Veste en Jean Homme", "description": "Veste en denim intemporelle, parfaite pour la mi-saison.", "price": 89.00, "category": "hommes", "image_url": "https://images.unsplash.com/photo-1620834767726-61b1986287ff?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85", "images": [], "sizes": ["M", "L", "XL"], "colors": ["Bleu"], "stock": 15, "featured": False, "created_at": now_iso()},
-    {"name": "Robe d'Été Fleurie", "description": "Robe légère femme, imprimé fleuri, coupe fluide pour l'été.", "price": 74.50, "category": "femmes", "image_url": "https://images.unsplash.com/photo-1584273143981-41c073dfe8f8?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85", "images": [], "sizes": ["XS", "S", "M", "L"], "colors": ["Multicolore"], "stock": 20, "featured": True, "created_at": now_iso()},
-    {"name": "Ensemble Élégant Femme", "description": "Ensemble tailleur moderne pour un look raffiné.", "price": 129.00, "category": "femmes", "image_url": "https://images.pexels.com/photos/29851410/pexels-photo-29851410.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940", "images": [], "sizes": ["S", "M", "L"], "colors": ["Beige"], "stock": 12, "featured": True, "created_at": now_iso()},
-    {"name": "T-shirt Enfant Coloré", "description": "T-shirt en coton bio pour enfant, doux et résistant.", "price": 19.90, "category": "enfants", "image_url": "https://images.unsplash.com/photo-1557503800-1bdcd9acdc67?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85", "images": [], "sizes": ["2A", "4A", "6A", "8A"], "colors": ["Jaune", "Rouge"], "stock": 40, "featured": True, "created_at": now_iso()},
-    {"name": "Tenue Enfant Confort", "description": "Ensemble confortable pour les journées de jeu.", "price": 34.90, "category": "enfants", "image_url": "https://images.unsplash.com/photo-1778824127232-a2f9c8ca41f7?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85", "images": [], "sizes": ["4A", "6A", "8A", "10A"], "colors": ["Vert"], "stock": 30, "featured": False, "created_at": now_iso()},
-    {"name": "Sac à Main Cuir", "description": "Sac à main élégant en cuir véritable, finition premium.", "price": 149.00, "category": "accessoires", "image_url": "https://images.unsplash.com/photo-1610136649349-0f646f318053?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85", "images": [], "sizes": [], "colors": ["Marron", "Noir"], "stock": 10, "featured": True, "created_at": now_iso()},
-    {"name": "Lunettes de Soleil", "description": "Lunettes de soleil tendance avec protection UV400.", "price": 45.00, "category": "accessoires", "image_url": "https://images.unsplash.com/photo-1577803645773-f96470509666?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85", "images": [], "sizes": [], "colors": ["Noir"], "stock": 50, "featured": False, "created_at": now_iso()},
-]

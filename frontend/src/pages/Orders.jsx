@@ -5,8 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const STATUS = {
-  en_attente: { label: "En attente", cls: "bg-accent text-accent-foreground" },
-  expediee: { label: "Expédiée", cls: "bg-primary text-primary-foreground" },
+  en_attente_paiement: { label: "Paiement en attente", cls: "bg-muted text-muted-foreground" },
+  payee: { label: "Payée", cls: "bg-primary text-primary-foreground" },
+  expediee: { label: "Expédiée", cls: "bg-secondary text-secondary-foreground" },
   livree: { label: "Livrée", cls: "bg-green-600 text-white" },
   annulee: { label: "Annulée", cls: "bg-destructive text-destructive-foreground" },
 };
@@ -32,7 +33,7 @@ export default function Orders() {
       ) : (
         <div className="space-y-5">
           {orders.map((o) => {
-            const st = STATUS[o.status] || STATUS.en_attente;
+            const st = STATUS[o.status] || STATUS.en_attente_paiement;
             return (
               <div key={o.id} className="border border-border rounded-2xl p-5" data-testid={`order-${o.id}`}>
                 <div className="flex items-center justify-between mb-4">

@@ -10,12 +10,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2, Package, ShoppingCart, Users, Euro } from "lucide-react";
+import { Plus, Pencil, Trash2, Package, ShoppingCart, Users, Euro, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 const CATS = ["hommes", "femmes", "enfants", "accessoires"];
-const STATUSES = ["en_attente", "expediee", "livree", "annulee"];
-const STATUS_LABEL = { en_attente: "En attente", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
+const STATUSES = ["en_attente_paiement", "payee", "expediee", "livree", "annulee"];
+const STATUS_LABEL = { en_attente_paiement: "Paiement en attente", payee: "Payée", expediee: "Expédiée", livree: "Livrée", annulee: "Annulée" };
 
 const empty = { name: "", description: "", price: "", category: "femmes", image_url: "", sizes: "", colors: "", stock: "", featured: false };
 
@@ -26,6 +26,25 @@ export default function Admin() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(empty);
+  const [uploading, setUploading] = useState(false);
+
+  const uploadImage = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const { data } = await api.post("/upload", fd, { headers: { "Content-Type": "multipart/form-data" } });
+      const absolute = `${process.env.REACT_APP_BACKEND_URL}${data.url}`;
+      setForm((f) => ({ ...f, image_url: absolute }));
+      toast.success("Image téléversée");
+    } catch (err) {
+      toast.error(formatApiErrorDetail(err.response?.data?.detail));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const load = () => {
     api.get("/admin/stats").then((r) => setStats(r.data));
@@ -183,7 +202,23 @@ export default function Admin() {
                 <SelectContent>{CATS.map((c) => <SelectItem key={c} value={c} className="capitalize">{c}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <div><Label>URL de l'image</Label><Input data-testid="pf-image" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} className="mt-1.5" placeholder="https://…" /></div>
+            <div>
+              <Label>Image du produit</Label>
+              <div className="mt-1.5 flex items-center gap-4">
+                {form.image_url ? (
+                  <img src={form.image_url} alt="aperçu" className="h-20 w-16 object-cover rounded-lg border border-border" data-testid="pf-image-preview" />
+                ) : (
+                  <div className="h-20 w-16 rounded-lg border border-dashed border-border flex items-center justify-center text-muted-foreground">
+                    <Upload className="h-5 w-5" />
+                  </div>
+                )}
+                <div className="flex-1">
+                  <input id="pf-file" type="file" accept="image/*" onChange={uploadImage} data-testid="pf-file" className="block w-full text-sm text-muted-foreground file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-primary file:text-primary-foreground file:font-medium file:cursor-pointer" />
+                  {uploading && <p className="text-xs text-primary mt-1">Téléversement…</p>}
+                </div>
+              </div>
+              <Input data-testid="pf-image" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} className="mt-2 text-xs" placeholder="…ou coller une URL d'image" />
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div><Label>Tailles (séparées par ,)</Label><Input data-testid="pf-sizes" value={form.sizes} onChange={(e) => setForm({ ...form, sizes: e.target.value })} className="mt-1.5" placeholder="S, M, L" /></div>
               <div><Label>Couleurs (séparées par ,)</Label><Input data-testid="pf-colors" value={form.colors} onChange={(e) => setForm({ ...form, colors: e.target.value })} className="mt-1.5" placeholder="Bleu, Noir" /></div>

@@ -26,11 +26,11 @@ export default function Home() {
         <div className="grid lg:grid-cols-2 gap-10 items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-primary mb-5">Collection 2026</p>
-            <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tighter leading-none">
-              L'élégance <span className="text-secondary">colorée</span> pour toute la famille
+            <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-none">
+              L'élégance <span className="text-primary italic">intemporelle</span> pour toute la famille
             </h1>
             <p className="text-base text-muted-foreground mt-6 max-w-md leading-relaxed">
-              Femmes, hommes, enfants et accessoires. Des pièces intemporelles et des couleurs qui font sourire.
+              Femmes, hommes, enfants et accessoires. Des pièces raffinées, signées DH Collection.
             </p>
             <div className="flex gap-4 mt-8">
               <Link to="/boutique"><Button data-testid="hero-shop-btn" className="rounded-full px-8 py-6 text-base">Découvrir la boutique</Button></Link>

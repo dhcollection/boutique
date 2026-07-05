@@ -1,0 +1,37 @@
+{
+  "summary": "Iteration 2 (Stripe checkout + image upload + rebrand) tested end-to-end. 19/19 backend pytest cases pass. Frontend flows verified: rebrand renders (DH COLLECTION black&gold), empty catalog shows 'Aucun produit trouvé', admin upload+preview works and produces /api/files/... URL, product appears in shop with uploaded image, checkout redirects to real checkout.stripe.com URL, /mes-commandes shows 'Paiement en attente' label. Server-side price recompute confirmed: sending price=1.00 with qty=2 still produces order total of 2 * DB price (99.98). Public /api/files serves images without auth; /api/upload rejects non-admin (403) and unsupported ext (400).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/login (Login.jsx L33)", "issues": ["Rebranding leftover: subtitle says 'Content de vous revoir chez MAISON.' — should reference DH Collection"]},
+      {"screen": "/register (Register.jsx L34)", "issues": ["Rebranding leftover: subtitle says 'Rejoignez MAISON en quelques secondes.' — should reference DH Collection"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Update Login.jsx (line 33) and Register.jsx (line 34) subtitles to remove 'MAISON' and use 'DH Collection' — leftover from previous brand."
+  ],
+  "critical_code_review_comments": [
+    "server.py: /api/upload correctly validates extension whitelist; storage init lazy, but init_storage() can throw HTTP errors that leak into 500 (currently only logged on startup). Consider try/except in upload_image around put_object to return 502 with friendly message.",
+    "server.py CheckoutStatusResponse: get_checkout_status is not cached; polling from CheckoutSuccess will hit Stripe every 2s. Consider client backoff (already 3s poll) — OK for MVP.",
+    "server.py: webhook does not verify metadata order_id matches tx.order_id (relies on session_id lookup) — acceptable but log unknown session_ids.",
+    "Frontend Admin.jsx: absolute image URL is stored using process.env.REACT_APP_BACKEND_URL concat — hardcodes preview origin in DB. If backend URL changes (deploy to prod), stored URLs break. Recommend storing the relative path (/api/files/...) in DB and prefixing REACT_APP_BACKEND_URL only at render time.",
+    "CheckoutSuccess (not directly tested in UI due to Stripe redirect) polls /checkout/status — flow validated via API test.",
+    "server.py CORS: allow_origins uses FRONTEND_URL env + localhost fallback. Preview URL is same-origin via ingress so cookies work; fine."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (rewritten for iteration 2: added TestUpload + TestCheckout classes, kept core auth/products, removed reliance on seeded products)",
+    "/app/test_reports/pytest/pytest_results.xml (regenerated)"
+  ],
+  "success_rate": {"backend": "100% (19/19)", "frontend": "~95% (2 minor rebrand text leftovers)"},
+  "test_credentials": "Admin: admin@maboutique.com / admin123. Customers auto-registered per run (ui_cust_<ts>@test.com / password123).",
+  "seed_data_creation": "One TEST_UI_Product (femmes, 42.50€) was created via the admin UI with an uploaded 1x1 PNG and used to validate storefront + checkout. It is left in DB for main agent to reuse or delete. Pytest-created TEST_ products are cleaned up automatically.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend uses emergentintegrations StripeCheckout with STRIPE_API_KEY (sk_test_emergent). Real checkout.stripe.com URLs are returned. Do NOT try to auto-complete Stripe payment via Playwright (external domain, CAPTCHA-prone). To validate the paid-order flow, call POST /api/webhook/stripe with a synthetic payload — but the built-in test just verifies session creation, DB recompute, and 'en_attente_paiement' order status. Object storage upload returns {path, url}; admin stores absolute URL (backend_url + /api/files/<path>) in product.image_url. Rebrand leftovers ('MAISON') remain in Login/Register subtitles only."
+}

@@ -8,7 +8,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Clash Display', 'sans-serif'],
+        display: ['Cormorant Garamond', 'serif'],
         sans: ['Satoshi', 'sans-serif'],
       },
       borderRadius: {
