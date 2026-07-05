@@ -1,0 +1,114 @@
+{
+  "theme": "light",
+  "archetype": "Swiss & High-Contrast with Colorful Pops",
+  "description": "An elegant, minimalist base (stark white, deep navy text) injected with vibrant, playful pops of color (cobalt blue and bright orange). It strikes a sophisticated balance between 'Coloré & fun' and 'Élégant & minimaliste'.",
+  "colors": {
+    "css_variables": {
+      "--background": "0 0% 100%",
+      "--foreground": "224 20% 10%",
+      "--card": "0 0% 98%",
+      "--card-foreground": "224 20% 10%",
+      "--popover": "0 0% 100%",
+      "--popover-foreground": "224 20% 10%",
+      "--primary": "224 85% 50%",
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "24 95% 55%",
+      "--secondary-foreground": "0 0% 100%",
+      "--muted": "220 10% 96%",
+      "--muted-foreground": "220 10% 40%",
+      "--accent": "50 100% 85%",
+      "--accent-foreground": "224 20% 10%",
+      "--destructive": "0 84% 60%",
+      "--destructive-foreground": "0 0% 100%",
+      "--border": "220 15% 90%",
+      "--input": "220 15% 90%",
+      "--ring": "224 85% 50%",
+      "--radius": "0.75rem"
+    },
+    "usage": {
+      "primary": "Use for primary CTA buttons, important links, active states, and colorful badges.",
+      "secondary": "Use sparingly for 'fun' highlights, sale tags, and secondary action buttons.",
+      "accent": "Use as soft background sections to break the white space without overwhelming the minimal feel.",
+      "background": "Use stark white extensively for a minimalist 'gallery' feel."
+    }
+  },
+  "typography": {
+    "fonts": {
+      "headings": "'Clash Display', sans-serif",
+      "body": "'Satoshi', sans-serif"
+    },
+    "scales": {
+      "h1": "text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tighter leading-none",
+      "h2": "text-4xl sm:text-5xl font-medium tracking-tight",
+      "h3": "text-2xl sm:text-3xl font-medium tracking-tight",
+      "body": "text-base leading-relaxed text-muted-foreground",
+      "labels": "text-xs font-bold uppercase tracking-[0.2em] text-foreground"
+    },
+    "instructions": "Import fonts via Fontshare in the main HTML: <link href='https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600&f[]=satoshi@400,500,700&display=swap' rel='stylesheet'>"
+  },
+  "spacing": {
+    "philosophy": "Generous Spacing. Use 2-3x more spacing than typical defaults to let products breathe.",
+    "section_padding": "py-20 md:py-32",
+    "grid_gap": "gap-8 md:gap-12"
+  },
+  "layout_patterns": {
+    "hero": "Asymmetrical layout. Large typographic left side with overlapping offset images on the right. Minimalist overlay (no heavy black gradients). Use an 'Editorial Ribbon' marquee below it.",
+    "product_grid": "Bento-style or wide 4-column grid. grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 with gap-8. Images must have high aspect ratios (e.g., 3:4 or 4:5).",
+    "navigation": "Crystal Glassmorphism on sticky nav. backdrop-blur-xl bg-white/70 with a subtle border-b border-border/40. Links should be bold and widely spaced.",
+    "admin_dashboard": "Strict, functional Swiss-grid layout. High-contrast, dense data. Sidebar navigation with purely flat colors. No glassmorphism here."
+  },
+  "components": {
+    "cards": {
+      "style": "Cardless or completely flat. Do not use generic drop shadows for product cards. Let the image define the bounds. Add a subtle hover effect (translate-y-[-2px] with a soft ambient shadow).",
+      "border_radius": "rounded-none or slightly rounded-xl on images."
+    },
+    "buttons": {
+      "primary": "rounded-full px-8 py-6 text-lg font-medium transition-transform hover:scale-[1.02] active:scale-95",
+      "secondary": "rounded-full px-8 py-6 text-lg border-2 border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-white"
+    },
+    "inputs": {
+      "style": "Minimal bottom-border only, or fully rounded pills with very subtle background (bg-muted). No heavy borders."
+    }
+  },
+  "media": {
+    "hero": [
+      {
+        "url": "https://images.unsplash.com/photo-1697748403348-260ec3169d87?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwzfHxmYXNoaW9uJTIwbW9kZWwlMjB3aGl0ZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzgzMjQ2OTgyfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Hero abstract fashion model"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1636153279424-cb5d1e00f5a2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwxfHxmYXNoaW9uJTIwbW9kZWwlMjB3aGl0ZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzgzMjQ2OTgyfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Secondary hero overlapping image"
+      }
+    ],
+    "categories": {
+      "men": [
+        "https://images.unsplash.com/photo-1525451350286-a21d5aef139c?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1620834767726-61b1986287ff?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85"
+      ],
+      "women": [
+        "https://images.unsplash.com/photo-1584273143981-41c073dfe8f8?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85",
+        "https://images.pexels.com/photos/29851410/pexels-photo-29851410.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+      ],
+      "kids": [
+        "https://images.unsplash.com/photo-1557503800-1bdcd9acdc67?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1778824127232-a2f9c8ca41f7?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85"
+      ],
+      "accessories": [
+        "https://images.unsplash.com/photo-1610136649349-0f646f318053?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85",
+        "https://images.unsplash.com/photo-1577803645773-f96470509666?crop=entropy&cs=srgb&fm=jpg&ixlib=rb-4.1.0&q=85"
+      ]
+    }
+  },
+  "instructions_to_main_agent": [
+    "Ensure all CSS variables defined in 'colors' are updated in index.css inside the :root pseudo-class.",
+    "Add the Fontshare font link to index.html and update tailwind.config.js to include Clash Display for sans/headings and Satoshi for body.",
+    "Use Phosphor icons (@phosphor-icons/react) for a high-end fashion look, or lucide-react if already deeply integrated.",
+    "Create the homepage with a massive, bold hero section that tells a fashion story. Use the 'Editorial Ribbon' marquee for playful text.",
+    "Product detail pages should have a split screen layout (images sticky on left, scrollable content on right) or generous grids.",
+    "Implement the shopping cart as a Shadcn Sheet component pulling out from the right.",
+    "The admin panel must be extremely functional—do not use glassmorphism there. Use pure white, dark borders, and Shadcn tables.",
+    "Do not use generic placeholder images. ONLY use the provided Unsplash/Pexels URLs in the media object.",
+    "Remember to add data-testid attributes to all interactive elements for robust testing."
+  ]
+}
