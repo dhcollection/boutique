@@ -10,6 +10,7 @@ import {
 import {
   Sheet, SheetContent, SheetTrigger,
 } from "@/components/ui/sheet";
+import { SUBCATEGORIES } from "@/lib/categories";
 
 const CATS = [
   { label: "Femmes", slug: "femmes" },
@@ -37,14 +38,26 @@ export default function Navbar() {
             <SheetTrigger asChild className="lg:hidden">
               <button data-testid="mobile-menu-btn" className="p-1"><Menu className="h-6 w-6" /></button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-72">
+            <SheetContent side="left" className="w-72 overflow-y-auto">
               <nav className="mt-10 flex flex-col gap-1">
                 {CATS.map((c) => (
-                  <Link key={c.slug} to={`/boutique/${c.slug}`} onClick={() => setMobileOpen(false)}
-                    data-testid={`mobile-nav-${c.slug}`}
-                    className="text-2xl font-display font-medium py-3 border-b border-border/50">
-                    {c.label}
-                  </Link>
+                  <div key={c.slug} className="border-b border-border/50 py-3">
+                    <Link to={`/boutique/${c.slug}`} onClick={() => setMobileOpen(false)}
+                      data-testid={`mobile-nav-${c.slug}`}
+                      className="text-2xl font-display font-medium">
+                      {c.label}
+                    </Link>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                      {(SUBCATEGORIES[c.slug] || []).map((s) => (
+                        <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
+                          onClick={() => setMobileOpen(false)}
+                          data-testid={`mobile-sub-${c.slug}-${s}`}
+                          className="text-sm text-muted-foreground hover:text-primary">
+                          {s}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </nav>
             </SheetContent>
@@ -57,12 +70,31 @@ export default function Navbar() {
           </Link>
 
           <nav className="hidden lg:flex items-center gap-7">
-            {CATS.map((c) => (
-              <Link key={c.slug} to={`/boutique/${c.slug}`} data-testid={`nav-${c.slug}`}
-                className="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors">
-                {c.label}
-              </Link>
-            ))}
+            {CATS.map((c) => {
+              const subs = SUBCATEGORIES[c.slug] || [];
+              return (
+                <div key={c.slug} className="relative group">
+                  <Link to={`/boutique/${c.slug}`} data-testid={`nav-${c.slug}`}
+                    className="text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors py-6 inline-block">
+                    {c.label}
+                  </Link>
+                  {subs.length > 0 && (
+                    <div className="absolute left-1/2 -translate-x-1/2 top-full pt-1 opacity-0 invisible translate-y-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-200 z-50">
+                      <div className="bg-popover border border-border rounded-xl shadow-2xl p-2 min-w-48"
+                        data-testid={`nav-dropdown-${c.slug}`}>
+                        {subs.map((s) => (
+                          <Link key={s} to={`/boutique/${c.slug}?sous=${encodeURIComponent(s)}`}
+                            data-testid={`nav-sub-${c.slug}-${s}`}
+                            className="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-muted hover:text-primary transition-colors">
+                            {s}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </nav>
         </div>
 
