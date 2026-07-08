@@ -12,6 +12,12 @@ export function mediaUrl(url) {
   return `${BACKEND_URL}${url}`;
 }
 
+// Format a number as a French-locale price, e.g. 45,50 €
+export function formatPrice(value) {
+  const n = Number(value) || 0;
+  return `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+}
+
 export function formatApiErrorDetail(detail) {
   if (detail == null) return "Une erreur est survenue. Veuillez réessayer.";
   if (typeof detail === "string") return detail;
